@@ -1,5 +1,4 @@
 $kind: http-example
-id: 0de04d3b-d9a8-47df-b89c-0745584b86b5
 request:
   url: "{{baseUrl}}/refunds"
   method: POST
@@ -16,7 +15,6 @@ request:
     content: |-
       {
         "transactionId": "txn_1234567890abcdef",
-        "amount": null,
         "reason": "Customer requested refund",
         "notifyCustomer": true,
         "metadata": {

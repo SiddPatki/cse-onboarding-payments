@@ -1,5 +1,4 @@
 $kind: http-request
-id: a74a6d0a-afb7-498a-bc10-bea77e54bc89
 description: |
   Initiates a refund for a previously captured payment transaction. The refund
   can be for the full amount or a partial amount. The refund status will be
@@ -21,7 +20,6 @@ body:
   content: |-
     {
       "transactionId": "txn_1234567890abcdef",
-      "amount": null,
       "reason": "Customer requested refund",
       "notifyCustomer": true,
       "metadata": {
@@ -57,5 +55,6 @@ scripts:
           }
       });
     language: text/javascript
+settings: {}
 examples: ./.resources/Create a new refund.resources/examples
-order: 2000
+order: 1000
