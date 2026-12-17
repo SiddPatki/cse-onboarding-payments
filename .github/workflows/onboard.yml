@@ -34,13 +34,13 @@ jobs:
       # Mint a fresh access token from the PMAK instead of relying on a
       # session token that expires.
       - id: postman-token
-        uses: postman-cs/postman-resolve-service-token-action@v2
+        uses: postman-cs/postman-resolve-service-token-action@v2.2.7
         with:
           postman-api-key: ${{ secrets.POSTMAN_API_KEY }}
           postman-region: us
 
       - id: onboard
-        uses: postman-cs/postman-api-onboarding-action@v3   # TODO: pin an immutable v3.x.y tag
+        uses: postman-cs/postman-api-onboarding-action@v3.5.16
         with:
           project-name: ${{ inputs.project_name }}
           spec-url: ${{ inputs.spec_url }}
