@@ -1,0 +1,24 @@
+# Template for GitLab services. UNVERIFIED against a real GitLab instance:
+# I had no GitLab access in this exercise. Command names follow the Postman CLI docs; verify before use.
+# Requires masked+protected CI/CD variable POSTMAN_API_KEY, and the collection/environment UIDs
+# taken from .postman/resources.yaml (committed by repo-sync).
+stages: [contract]
+
+postman-contract:
+  stage: contract
+  image: node:20
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  variables:
+    POSTMAN_COLLECTION_UID: ""   # contract collection UID
+    POSTMAN_ENVIRONMENT_UID: ""  # target environment UID
+  script:
+    - curl -o- "https://dl-cli.pstmn.io/install/linux64.sh" | sh
+    - postman login --with-api-key "$POSTMAN_API_KEY"
+    - postman collection run "$POSTMAN_COLLECTION_UID" -e "$POSTMAN_ENVIRONMENT_UID" --reporters junit || exit 1
+  artifacts:
+    when: always
+    reports:
+      junit: "**/*junit*.xml"
