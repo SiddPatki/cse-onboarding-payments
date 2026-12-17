@@ -1,0 +1,65 @@
+name: Onboard service to Postman
+
+on:
+  workflow_dispatch:
+    inputs:
+      project_name:
+        description: Service project name
+        required: true
+        default: payment-refund-api
+      spec_url:
+        description: Raw HTTPS URL of the OpenAPI spec
+        required: true
+        default: https://raw.githubusercontent.com/SiddPatki/cse-onboarding-payments/main/specs/payment-refund-api-openapi.yaml
+      domain:
+        description: Optional business domain label
+        required: false
+        default: payments
+
+# One run per service at a time: Postman has no create-idempotency keys,
+# so parallel runs against the same workspace can race.
+concurrency:
+  group: postman-onboard-${{ inputs.project_name }}
+  cancel-in-progress: false
+
+jobs:
+  onboard:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v5
+
+      # Mint a fresh access token from the PMAK instead of relying on a
+      # session token that expires.
+      - id: postman-token
+        uses: postman-cs/postman-resolve-service-token-action@v2
+        with:
+          postman-api-key: ${{ secrets.POSTMAN_API_KEY }}
+          postman-region: us
+
+      - id: onboard
+        uses: postman-cs/postman-api-onboarding-action@v3   # TODO: pin an immutable v3.x.y tag
+        with:
+          project-name: ${{ inputs.project_name }}
+          spec-url: ${{ inputs.spec_url }}
+          domain: ${{ inputs.domain }}
+          postman-region: us
+          postman-api-key: ${{ secrets.POSTMAN_API_KEY }}
+          postman-access-token: ${{ steps.postman-token.outputs.token }}
+          postman-team-id: ${{ steps.postman-token.outputs.team-id }}
+          github-token: ${{ github.token }}
+          monitor-cron: '0 */6 * * *'
+          credential-preflight: warn
+
+      - name: Summary
+        run: |
+          {
+            echo "### Onboarding result"
+            echo "- workspace: ${{ steps.onboard.outputs.workspace-url }}"
+            echo "- bootstrap: ${{ steps.onboard.outputs.bootstrap-outcome }}"
+            echo "- repo-sync: ${{ steps.onboard.outputs.repo-sync-outcome }}"
+            echo "- monitor-id: ${{ steps.onboard.outputs.monitor-id }}"
+            echo "- sync-status: ${{ steps.onboard.outputs.sync-status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
