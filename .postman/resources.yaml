@@ -1,0 +1,12 @@
+version: 2
+workspace:
+  id: 54a5b26b-dc70-42e9-861d-2d638ddc4c3e
+canonical:
+  collections:
+    ../postman/collections/payment-refund-api: 60925960-80e70db7-25a0-5697-807a-dcb7648c17ce
+    ../postman/collections/[Smoke] payment-refund-api: 60925960-be9cce23-698c-5548-950e-c4fd790b03e2
+    ../postman/collections/[Contract] payment-refund-api: 60925960-b7a02211-5979-5362-a470-b4d54aa682a6
+  environments:
+    ../postman/environments/prod.postman_environment.json: 60925960-0aec8496-cfb9-41ce-b845-b1ff27b4da1e
+  specs:
+    spec-url:https://raw.githubusercontent.com/SiddPatki/cse-onboarding-payments/main/specs/payment-refund-api-openapi.yaml: 551f4298-48d0-4420-a696-441728a6998e

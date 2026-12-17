@@ -1,0 +1,33 @@
+$kind: http-example
+id: 08733d32-14ab-402e-8efc-82b6c4d0e58d
+request:
+  url: "{{baseUrl}}/health"
+  method: GET
+  headers:
+    - key: Accept
+      value: application/json
+    - key: Authorization
+      value: <token>
+      description: "Added as a part of security scheme: oauth2"
+  body:
+    type: text
+    content: ""
+response:
+  statusCode: 503
+  statusText: Service Unavailable
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "status": "unhealthy",
+        "timestamp": "2024-01-15T10:30:00Z",
+        "version": "2.1.0",
+        "services": {
+          "database": "down",
+          "paymentGateway": "down",
+          "notificationService": "operational"
+        }
+      }
+order: 2000
