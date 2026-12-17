@@ -15,6 +15,29 @@ on:
         description: Optional business domain label
         required: false
         default: payments
+      # Recovery: adopt assets from a run whose repo-sync commit failed
+      # (so .postman/resources.yaml was never committed). Leave empty normally.
+      workspace_id:
+        required: false
+        default: ''
+      spec_id:
+        required: false
+        default: ''
+      baseline_collection_id:
+        required: false
+        default: ''
+      smoke_collection_id:
+        required: false
+        default: ''
+      contract_collection_id:
+        required: false
+        default: ''
+      monitor_id:
+        required: false
+        default: ''
+      mock_url:
+        required: false
+        default: ''
 
 # One run per service at a time: Postman has no create-idempotency keys,
 # so parallel runs against the same workspace can race.
@@ -52,6 +75,17 @@ jobs:
           github-token: ${{ github.token }}
           monitor-cron: '0 */6 * * *'
           credential-preflight: warn
+          # GITHUB_TOKEN cannot push files under .github/workflows/ (needs the
+          # `workflows` scope, which only a PAT/App token can carry). Skip the
+          # generated ci.yml rather than store a broader PAT.
+          generate-ci-workflow: 'false'
+          workspace-id: ${{ inputs.workspace_id }}
+          spec-id: ${{ inputs.spec_id }}
+          baseline-collection-id: ${{ inputs.baseline_collection_id }}
+          smoke-collection-id: ${{ inputs.smoke_collection_id }}
+          contract-collection-id: ${{ inputs.contract_collection_id }}
+          monitor-id: ${{ inputs.monitor_id }}
+          mock-url: ${{ inputs.mock_url }}
 
       - name: Summary
         run: |
